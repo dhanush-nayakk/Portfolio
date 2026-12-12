@@ -1,7 +1,5 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { FaBriefcase, FaGraduationCap, FaCalendarAlt, FaMapMarkerAlt } from 'react-icons/fa';
-import ScrollReveal from './ScrollReveal';
+import React, { useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import './Timeline.css';
 
 const timelineData = [
@@ -73,100 +71,123 @@ const timelineData = [
   }
 ];
 
-const itemVariants = {
-  hidden: (direction) => ({
-    opacity: 0,
-    x: direction === 'left' ? -50 : 50,
-    y: 20
-  }),
-  show: {
-    opacity: 1,
-    x: 0,
-    y: 0,
-    transition: {
-      duration: 0.65,
-      ease: [0.22, 1, 0.36, 1]
-    }
+// Short, stable "commit hash" for each entry, derived from its title.
+const shortHash = (str) => {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i += 1) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
   }
+  return (h >>> 0).toString(16).padStart(8, '0').slice(0, 7);
+};
+
+const VISIBLE_POINTS = 2;
+
+const Commit = ({ item }) => {
+  const [open, setOpen] = useState(false);
+  const reduced = useReducedMotion();
+  const isWork = item.type === 'work';
+  const title = isWork ? item.role : item.degree;
+  const org = isWork ? item.company : item.institution;
+  const points = item.points || [];
+  const extra = points.length - VISIBLE_POINTS;
+  const detailsId = `commit-${shortHash(title)}`;
+
+  return (
+    <div className={`commit commit--${item.type}`}>
+      <motion.span
+        className="commit-node"
+        aria-hidden="true"
+        initial={reduced ? false : { scale: 0.4, opacity: 0.3 }}
+        whileInView={{ scale: 1, opacity: 1 }}
+        viewport={{ once: true, margin: '0px 0px -40% 0px' }}
+        transition={{ type: 'spring', stiffness: 400, damping: 18 }}
+      />
+      <div className="commit-body">
+        <p className="commit-meta">
+          <code className="commit-hash">{shortHash(title + org)}</code>
+          <span>{item.duration}</span>
+        </p>
+        <h3 className="commit-title">{title}</h3>
+        <p className="commit-org">
+          {org}
+          {item.field && <span className="commit-detail">{item.field}</span>}
+          {item.location && <span className="commit-detail">{item.location}</span>}
+          {item.grade && <span className="commit-detail commit-grade">{item.grade}</span>}
+        </p>
+
+        {points.length > 0 && (
+          <ul className="commit-points" id={detailsId}>
+            {points.slice(0, VISIBLE_POINTS).map((pt) => (
+              <li key={pt}>{pt}</li>
+            ))}
+            <AnimatePresence initial={false}>
+              {open &&
+                points.slice(VISIBLE_POINTS).map((pt, i) => (
+                  <motion.li
+                    key={pt}
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto', transition: { delay: i * 0.04 } }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    {pt}
+                  </motion.li>
+                ))}
+            </AnimatePresence>
+          </ul>
+        )}
+
+        {extra > 0 && (
+          <button
+            type="button"
+            className="commit-toggle"
+            aria-expanded={open}
+            aria-controls={detailsId}
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? 'Show less' : `Show ${extra} more`}
+          </button>
+        )}
+      </div>
+    </div>
+  );
 };
 
 const Timeline = () => {
+  const graphRef = useRef(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: graphRef, offset: ['start 75%', 'end 60%'] });
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
+
   return (
-    <section id="experience" className="timeline-section section-block">
-      <div className="timeline-inner section-inner">
-        <ScrollReveal>
-          <header className="section-header">
-            <h2 className="section-title">My Journey</h2>
-            <p className="section-subtitle">
-              A chronological roadmap of my professional experience and academic achievements.
-            </p>
-          </header>
-        </ScrollReveal>
+    <div className="journey section-block">
+      <div className="section-inner">
+        <header className="section-header">
+          <h2 className="section-title">Journey</h2>
+          <div>
+            <p className="section-subtitle">My work and study history, newest first.</p>
+            <ul className="journey-legend">
+              <li className="journey-legend--work">Work</li>
+              <li className="journey-legend--education">Education</li>
+            </ul>
+          </div>
+        </header>
 
-        <div className="timeline-container">
-          {/* Central Line */}
-          <div className="timeline-center-line"></div>
+        <div className="journey-graph" ref={graphRef}>
+          <div className="journey-lane journey-lane--work" aria-hidden="true">
+            <motion.span className="journey-lane-fill" style={{ scaleY: reduced ? 1 : progress }} />
+          </div>
+          <div className="journey-lane journey-lane--education" aria-hidden="true">
+            <motion.span className="journey-lane-fill" style={{ scaleY: reduced ? 1 : progress }} />
+          </div>
 
-          {timelineData.map((item, index) => {
-            const isLeft = item.type === 'work';
-            const direction = isLeft ? 'left' : 'right';
-
-            return (
-              <motion.div
-                key={index}
-                className={`timeline-item-center ${isLeft ? 'left' : 'right'}`}
-                custom={direction}
-                variants={itemVariants}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true, amount: 0.2 }}
-              >
-                {/* Timeline badge in the middle */}
-                <div className={`timeline-badge-center ${item.type === 'education' ? 'education' : ''}`}>
-                  {item.type === 'work' ? <FaBriefcase /> : <FaGraduationCap />}
-                </div>
-
-                {/* Content Card */}
-                <div className="timeline-card-center glass-card">
-                  <div className="timeline-card-header">
-                    <span className="timeline-duration">
-                      <FaCalendarAlt className="meta-icon" /> {item.duration}
-                    </span>
-                    <h4 className="timeline-item-title">
-                      {item.type === 'work' ? item.role : item.degree}
-                    </h4>
-                    {item.field && <h5 className="timeline-item-field">{item.field}</h5>}
-                    <h5 className="timeline-item-subtitle">
-                      {item.type === 'work' ? item.company : item.institution}
-                    </h5>
-                    {item.location && (
-                      <span className="timeline-location">
-                        <FaMapMarkerAlt className="meta-icon" /> {item.location}
-                      </span>
-                    )}
-                    {item.grade && (
-                      <div className="timeline-grade-badge">
-                        {item.grade}
-                      </div>
-                    )}
-                  </div>
-
-                  {item.points && (
-                    <div className="timeline-card-body">
-                      <ul className="timeline-bullets">
-                        {item.points.map((point, ptIdx) => (
-                          <li key={ptIdx}>{point}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-            );
-          })}
+          {timelineData.map((item) => (
+            <Commit key={item.role || item.degree} item={item} />
+          ))}
         </div>
       </div>
-    </section>
+    </div>
   );
 };
 

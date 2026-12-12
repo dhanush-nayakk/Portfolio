@@ -1,71 +1,61 @@
-.skills-section {
-  background: transparent;
+.skills-list > .skills-row:first-child {
+  padding-top: 0;
 }
 
-.skills-grid {
+.skills-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+  gap: 0.75rem 4rem;
+  padding: 1.6rem 0;
+  border-bottom: 1px solid var(--line);
 }
 
-.skill-card {
-  padding: 1.75rem;
-}
-
-.skill-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
-}
-
-.skill-header {
-  margin-bottom: 1.25rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--surface-border);
-}
-
-.skill-header h3 {
-  font-size: 1.1rem;
+.skills-row-title {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
   font-weight: 600;
-  color: var(--text-primary);
-  margin: 0;
+  font-variation-settings: 'wdth' 96, 'opsz' 32;
   letter-spacing: -0.01em;
+  color: var(--ink);
 }
 
-.skill-tags {
+.skills-row-items {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
+  gap: 0.5rem;
 }
 
-.skill-tag {
-  background: var(--background-primary);
-  color: var(--text-primary);
-  padding: 0.5rem 0.85rem;
-  border-radius: var(--radius-full);
-  font-size: 0.8125rem;
-  font-weight: 500;
+.skill-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  border: 1px solid var(--surface-border);
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  transition: border-color 0.2s ease;
 }
 
-.skill-tag:hover {
-  transform: translateY(-1px);
-  border-color: var(--primary-color);
+.skill-chip:hover {
+  border-color: var(--muted);
 }
 
-.skill-tag i {
-  font-size: 1.125rem;
+.skill-chip i {
+  font-size: 1.05rem;
 }
 
-:root[data-theme='dark'] .skill-tag i {
-  filter: brightness(1.15);
+/* Monochrome icons need contrast in dark mode */
+:root[data-theme='dark'] .skill-chip i.devicon-express-original,
+:root[data-theme='dark'] .skill-chip i.devicon-nextjs-plain,
+:root[data-theme='dark'] .skill-chip i.devicon-github-original,
+:root[data-theme='dark'] .skill-chip i.devicon-pandas-plain {
+  color: var(--ink);
 }
 
-@media (max-width: 768px) {
-  .skills-grid {
+@media (max-width: 860px) {
+  .skills-row {
     grid-template-columns: 1fr;
   }
 }

@@ -1,6 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import ScrollReveal from './ScrollReveal';
 import './Skills.css';
 
 const skillCategories = [
@@ -48,12 +46,12 @@ const skillCategories = [
   {
     title: 'Data Analytics',
     skills: [
-      { name: 'Pandas', icon: '<i class="devicon-pandas-original colored"></i>' },
-      { name: 'NumPy', icon: '<i class="devicon-numpy-original colored"></i>' },
+      { name: 'Pandas', icon: '<i class="devicon-pandas-plain colored"></i>' },
+      { name: 'NumPy', icon: '<i class="devicon-numpy-plain colored"></i>' },
       { name: 'Scikit-learn', icon: '<i class="devicon-scikitlearn-plain colored"></i>' },
-      { name: 'Matplotlib', icon: '<i class="devicon-python-plain colored"></i>' },
-      { name: 'Power BI', icon: '<i class="devicon-azuresqldatabase-plain colored"></i>' },
-      { name: 'Tableau', icon: '<i class="devicon-tableau-plain colored"></i>' },
+      { name: 'Matplotlib', icon: '<i class="devicon-matplotlib-plain colored"></i>' },
+      { name: 'Power BI', icon: '' },
+      { name: 'Tableau', icon: '' },
     ],
   },
   {
@@ -61,67 +59,41 @@ const skillCategories = [
     skills: [
       { name: 'VS Code', icon: '<i class="devicon-vscode-plain colored"></i>' },
       { name: 'Figma', icon: '<i class="devicon-figma-plain colored"></i>' },
-      { name: 'Excel', icon: '<i class="devicon-microsoftoffice-plain colored"></i>' },
+      { name: 'Excel', icon: '' },
       { name: 'Git', icon: '<i class="devicon-git-plain colored"></i>' },
       { name: 'GitHub', icon: '<i class="devicon-github-original"></i>' },
-      { name: 'ShadCN UI', icon: '<i class="devicon-react-original colored"></i>' },
+      { name: 'shadcn/ui', icon: '' },
     ],
   },
 ];
 
-const cardVariants = {
-  hidden: { opacity: 0, y: 32 },
-  show: (i) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] },
-  }),
-};
+// Skills without a matching logo in the icon set are shown as text only.
+const iconClass = (skill) => skill.icon.match(/class="([^"]+)"/)?.[1];
 
-const Skills = () => {
-  return (
-    <section id="skills" className="skills-section section-block">
-      <div className="skills-content section-inner">
-        <ScrollReveal>
-          <header className="section-header">
-            <h2 className="section-title">Skills</h2>
-            <p className="section-subtitle">
-              Technologies and tools I use to build modern applications.
-            </p>
-          </header>
-        </ScrollReveal>
-
-        <div className="skills-grid">
-          {skillCategories.map((category, index) => (
-            <motion.div
-              key={category.title}
-              className="skill-card glass-card"
-              custom={index}
-              variants={cardVariants}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.2 }}
-            >
-              <div className="skill-header">
-                <h3>{category.title}</h3>
-              </div>
-              <div className="skill-tags">
-                {category.skills.map((skill) => (
-                  <span
-                    key={`${category.title}-${skill.name}`}
-                    className="skill-tag"
-                    dangerouslySetInnerHTML={{
-                      __html: `${skill.icon} <span>${skill.name}</span>`,
-                    }}
-                  />
-                ))}
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
+const Skills = () => (
+  <div className="skills section-block">
+    <div className="section-inner">
+      <header className="section-header">
+        <h2 className="section-title">Skills</h2>
+        <p className="section-subtitle">The languages, frameworks and tools I use to build and ship applications.</p>
+      </header>
+      <dl className="skills-list">
+        {skillCategories.map((category) => (
+          <div key={category.title} className="skills-row">
+            <dt className="skills-row-title">{category.title}</dt>
+            <dd className="skills-row-items">
+              {category.skills.map((skill) => (
+                <span key={skill.name} className="skill-chip">
+                  {iconClass(skill) && <i className={iconClass(skill)} aria-hidden="true" />}
+                  {skill.name}
+                </span>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+);
 
 export default Skills;

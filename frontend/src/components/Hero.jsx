@@ -1,109 +1,183 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { FaEnvelope, FaFileDownload, FaGithub, FaLinkedinIn } from 'react-icons/fa';
+import { Dock } from './reactbits/Interactive';
 import './Hero.css';
 
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1, delayChildren: 0.15 },
-  },
+const HEADLINE = 'Turning ideas into apps that work everywhere.';
+const WORDS = HEADLINE.split(' ');
+
+const DOCK_ITEMS = [
+  { label: 'GitHub', href: 'https://github.com/dhanush-devv', icon: <FaGithub />, external: true },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/dhanush-a29b38284/', icon: <FaLinkedinIn />, external: true },
+  { label: 'Email', href: 'mailto:dhanush.nayak.100@gmail.com', icon: <FaEnvelope /> },
+  { label: 'Resume', href: '/Dhanush_Resume_updated.pdf', icon: <FaFileDownload />, download: true },
+];
+
+const ease = [0.22, 1, 0.36, 1];
+const THIN = "'wght' 200, 'wdth' 75, 'opsz' 96";
+const BOLD = "'wght' 760, 'wdth' 100, 'opsz' 96";
+// Headline entrance timing (seconds)
+const START_DELAY = 0.8; // pause before the first word appears
+const WORD_STAGGER = 0.16; // gap between each word
+const WORD_DURATION = 1.0;
+const INTRO_DONE = START_DELAY + WORDS.length * WORD_STAGGER + WORD_DURATION * 0.6;
+
+// Variable proximity (React Bits): letters near the pointer thin out, then spring back.
+const PROXIMITY_RADIUS = 170;
+const WGHT_FAR = 760;
+const WGHT_NEAR = 240;
+
+const useVariableProximity = (containerRef, letterRefs, enabled) => {
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!enabled || !container) return undefined;
+
+    let pointer = null;
+    let raf = null;
+
+    const update = () => {
+      raf = null;
+      letterRefs.current.forEach((el) => {
+        if (!el) return;
+        let wght = WGHT_FAR;
+        if (pointer) {
+          const r = el.getBoundingClientRect();
+          const d = Math.hypot(pointer.x - (r.left + r.width / 2), pointer.y - (r.top + r.height / 2));
+          const t = Math.max(0, 1 - d / PROXIMITY_RADIUS);
+          wght = WGHT_FAR - (WGHT_FAR - WGHT_NEAR) * t * t * (3 - 2 * t); // smoothstep falloff
+        }
+        el.style.fontVariationSettings = `'wght' ${Math.round(wght)}, 'wdth' 100, 'opsz' 96`;
+      });
+    };
+    const schedule = () => {
+      if (raf === null) raf = requestAnimationFrame(update);
+    };
+    const onMove = (e) => {
+      pointer = { x: e.clientX, y: e.clientY };
+      schedule();
+    };
+    const onLeave = () => {
+      pointer = null;
+      schedule();
+    };
+
+    container.addEventListener('pointermove', onMove);
+    container.addEventListener('pointerleave', onLeave);
+    return () => {
+      cancelAnimationFrame(raf);
+      container.removeEventListener('pointermove', onMove);
+      container.removeEventListener('pointerleave', onLeave);
+    };
+  }, [containerRef, letterRefs, enabled]);
 };
 
-const item = {
-  hidden: { opacity: 0, y: 24 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
-  },
-};
+const fadeUp = (delay) => ({
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.6, delay, ease },
+});
 
 const Hero = () => {
-  const scrollToProjects = () => {
-    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+  const reduced = useReducedMotion();
+  const headlineRef = useRef(null);
+  const letterRefs = useRef([]);
+  const [ready, setReady] = useState(false);
+  const [finePointer, setFinePointer] = useState(false);
+
+  useEffect(() => {
+    setFinePointer(window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+    // The proximity effect takes over once the entrance has finished.
+    const t = setTimeout(() => setReady(true), (reduced ? 0 : INTRO_DONE) * 1000);
+    return () => clearTimeout(t);
+  }, [reduced]);
+
+  useVariableProximity(headlineRef, letterRefs, ready && finePointer && !reduced);
+
+  const scrollTo = (id) => (e) => {
+    e.preventDefault();
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <section className="hero-section">
-      <motion.div className="hero-content" variants={container} initial="hidden" animate="show">
-        <motion.div className="hero-badge" variants={item}>
-          <span className="hero-badge-dot" />
-          Building scalable Web & AI apps
+    <div className="hero">
+      <div className="hero-inner">
+        {/* Entrance: each word rises out of its own line while growing from thin to bold.
+            After that, letters respond to the pointer (variable proximity). */}
+        <h1
+          ref={headlineRef}
+          className={`hero-headline ${ready ? 'is-ready' : ''}`}
+          aria-label={HEADLINE}
+        >
+          {(() => {
+            let n = 0;
+            return WORDS.map((word, i) => (
+              <React.Fragment key={i}>
+                <span className="hero-word-mask" aria-hidden="true">
+                  {/* Invisible bold copy reserves the word's final width, so lines never re-wrap
+                      while the visible word animates its weight. */}
+                  <span className="hero-word-sizer">{word}</span>
+                  <motion.span
+                    className="hero-word"
+                    initial={reduced ? false : { y: '110%', filter: 'blur(8px)', fontVariationSettings: THIN }}
+                    animate={{ y: '0%', filter: 'blur(0px)', fontVariationSettings: BOLD }}
+                    transition={{
+                      y: { duration: WORD_DURATION, delay: START_DELAY + i * WORD_STAGGER, ease },
+                      filter: { duration: WORD_DURATION, delay: START_DELAY + i * WORD_STAGGER, ease },
+                      fontVariationSettings: {
+                        duration: WORD_DURATION * 1.3,
+                        delay: START_DELAY + 0.15 + i * WORD_STAGGER,
+                        ease,
+                      },
+                    }}
+                  >
+                    {Array.from(word).map((ch) => {
+                      const idx = n;
+                      n += 1;
+                      return (
+                        <span
+                          key={idx}
+                          className="hero-letter"
+                          ref={(el) => {
+                            letterRefs.current[idx] = el;
+                          }}
+                        >
+                          {ch}
+                        </span>
+                      );
+                    })}
+                  </motion.span>
+                </span>{' '}
+              </React.Fragment>
+            ));
+          })()}
+        </h1>
+
+        <div className="hero-body">
+          <motion.p className="hero-lede" {...fadeUp(INTRO_DONE)}>
+            I'm a full-stack developer. I design and build complete applications, from the database
+            and API to the interface people use, with React for the web and React Native for mobile.
+          </motion.p>
+
+          <motion.div className="hero-actions" {...fadeUp(INTRO_DONE + 0.1)}>
+            <a href="#projects" className="btn btn--solid" onClick={scrollTo('projects')}>
+              See my projects
+            </a>
+            <a href="/Dhanush_Resume_updated.pdf" download className="btn btn--ghost">
+              Download resume
+            </a>
+            <p className="hero-status">
+              <span className="hero-status-dot" aria-hidden="true" />
+              Open to full-time roles
+            </p>
+          </motion.div>
+        </div>
+
+        <motion.div className="hero-dock" {...fadeUp(INTRO_DONE + 0.2)}>
+          <Dock items={DOCK_ITEMS} />
         </motion.div>
-
-        <motion.h1 className="hero-title" variants={item}>
-          Hi, I'm <span className="highlight">Dhanush</span>
-        </motion.h1>
-
-        <motion.p className="hero-subtitle" variants={item}>
-          Full Stack Developer · MERN · AI · Data Analytics
-        </motion.p>
-
-        <motion.p className="hero-description" variants={item}>
-          I design and build scalable web applications with clean code, thoughtful UX,
-          and a strong interest in AI-powered features.
-        </motion.p>
-
-        <motion.div className="hero-buttons" variants={item}>
-          <a
-            href="#projects"
-            className="hero-button hero-button--primary"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollToProjects();
-            }}
-          >
-            View Projects
-          </a>
-          <a href="/Dhanush_Resume_updated.pdf" download className="hero-button hero-button--outline">
-            Download Resume
-          </a>
-        </motion.div>
-
-        <motion.div className="hero-social" variants={item}>
-          <a
-            href="https://github.com/dhanush-devv"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hero-social-link"
-            aria-label="GitHub"
-          >
-            <svg className="button-icon" viewBox="0 0 24 24">
-              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.605-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12" />
-            </svg>
-          </a>
-          <a
-            href="https://www.linkedin.com/in/dhanush-a29b38284/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hero-social-link"
-            aria-label="LinkedIn"
-          >
-            <svg className="button-icon" viewBox="0 0 24 24">
-              <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-            </svg>
-          </a>
-        </motion.div>
-      </motion.div>
-
-      <button
-        type="button"
-        className="hero-scroll-indicator"
-        onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })}
-        aria-label="Scroll to about section"
-      >
-        <span className="hero-scroll-mouse">
-          <span className="hero-scroll-wheel" />
-        </span>
-        <span className="hero-scroll-chevron" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </span>
-        <span className="hero-scroll-label">Scroll</span>
-      </button>
-    </section>
+      </div>
+    </div>
   );
 };
 

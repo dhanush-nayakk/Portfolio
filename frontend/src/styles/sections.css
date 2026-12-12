@@ -1,59 +1,48 @@
-Shared section layout & typography
+/* Shared section layout & typography */
 .section-block {
-  padding: 7rem 1.5rem;
+  padding: 8rem 1.5rem;
 }
 
 .section-inner {
-  max-width: 1140px;
+  max-width: 1180px;
   margin: 0 auto;
 }
 
+/* Heading sits in a left column; content flows in the right on wide screens. */
 .section-header {
-  text-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 1rem 4rem;
+  align-items: end;
   margin-bottom: 4rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .section-title {
-  font-size: clamp(2rem, 5vw, 2.75rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-  background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  position: relative;
-  display: inline-block;
-}
-
-.section-title::after {
-  content: '';
-  position: absolute;
-  bottom: -14px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 56px;
-  height: 4px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  font-weight: 700;
+  font-variation-settings: 'wdth' 96, 'opsz' 96;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--ink);
 }
 
 .section-subtitle {
-  margin-top: 2rem;
-  font-size: 1.05rem;
-  color: var(--text-secondary);
-  max-width: 540px;
-  margin-left: auto;
-  margin-right: auto;
-  line-height: 1.65;
+  max-width: 46ch;
+  font-size: var(--step-0);
+  line-height: 1.6;
+  color: var(--muted);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 860px) {
   .section-block {
-    padding: 5rem 1.25rem;
+    padding: 5.5rem 1.25rem;
   }
 
   .section-header {
-    margin-bottom: 3rem;
+    grid-template-columns: 1fr;
+    margin-bottom: 2.75rem;
   }
 }

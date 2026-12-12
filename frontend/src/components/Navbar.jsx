@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import './Navbar.css';
 
 const SunIcon = () => (
@@ -24,7 +25,7 @@ const Navbar = ({ toggleDarkMode, darkMode, onNavClick }) => {
       { title: 'Home', id: 'home' },
       { title: 'About', id: 'about' },
       { title: 'Skills', id: 'skills' },
-      { title: 'Experience', id: 'experience' },
+      { title: 'Journey', id: 'experience' },
       { title: 'Projects', id: 'projects' },
       { title: 'Contact', id: 'contact' },
     ],
@@ -84,6 +85,19 @@ const Navbar = ({ toggleDarkMode, darkMode, onNavClick }) => {
     };
   }, [navItems]);
 
+  // Close the mobile menu with Escape, or when the window widens to desktop.
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setMobileMenuOpen(false);
+    const onResize = () => window.innerWidth > 860 && setMobileMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [mobileMenuOpen]);
+
   const handleNavClick = (id) => {
     onNavClick(id);
     setMobileMenuOpen(false);
@@ -91,7 +105,7 @@ const Navbar = ({ toggleDarkMode, darkMode, onNavClick }) => {
   };
 
   return (
-    <nav className={`navbar ${darkMode ? 'dark' : ''} ${scrolled ? 'scrolled' : ''}`}>
+    <nav className={`navbar ${darkMode ? 'dark' : ''} ${scrolled || mobileMenuOpen ? 'scrolled' : ''}`}>
       <div className="nav-content">
         <button type="button" className="nav-logo" onClick={() => handleNavClick('home')}>
           Dhanush<span className="nav-logo-dot">.</span>
@@ -124,7 +138,8 @@ const Navbar = ({ toggleDarkMode, darkMode, onNavClick }) => {
             type="button"
             className="mobile-menu-button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle mobile menu"
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-controls="mobile-menu"
             aria-expanded={mobileMenuOpen}
           >
             <div className={`hamburger ${mobileMenuOpen ? 'active' : ''}`}>
@@ -136,20 +151,30 @@ const Navbar = ({ toggleDarkMode, darkMode, onNavClick }) => {
         </div>
       </div>
 
-      {mobileMenuOpen && (
-        <div className="mobile-menu">
-          {navItems.map((item) => (
-            <button
-              key={item.title}
-              type="button"
-              onClick={() => handleNavClick(item.id)}
-              className={`mobile-nav-link ${activeSection === item.id ? 'active' : ''}`}
-            >
-              {item.title}
-            </button>
-          ))}
-        </div>
-      )}
+      <AnimatePresence initial={false}>
+        {mobileMenuOpen && (
+          <motion.div
+            id="mobile-menu"
+            className="mobile-menu"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {navItems.map((item) => (
+              <button
+                key={item.title}
+                type="button"
+                onClick={() => handleNavClick(item.id)}
+                className={`mobile-nav-link ${activeSection === item.id ? 'active' : ''}`}
+                aria-current={activeSection === item.id ? 'true' : undefined}
+              >
+                {item.title}
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   );
 };

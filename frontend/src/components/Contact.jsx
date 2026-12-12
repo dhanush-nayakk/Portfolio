@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { FaEnvelope, FaPhoneAlt, FaMapMarkerAlt } from 'react-icons/fa';
-import ScrollReveal from './ScrollReveal';
+import { AnimatePresence, motion } from 'framer-motion';
+import { FaCheck, FaRegCopy } from 'react-icons/fa';
 import './Contact.css';
 
+const EMAIL = 'dhanush.nayak.100@gmail.com';
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
 
 const Contact = () => {
@@ -13,6 +14,8 @@ const Contact = () => {
     subject: '',
     message: '',
   });
+
+  const [copied, setCopied] = useState(false);
 
   const [status, setStatus] = useState({
     submitting: false,
@@ -62,7 +65,7 @@ const Contact = () => {
       setStatus({
         submitting: false,
         submitted: false,
-        error: error.response?.data?.message || 'Something went wrong. Please try again.',
+        error: error.response?.data?.message || 'the server could not be reached.',
       });
 
       setTimeout(() => {
@@ -71,124 +74,113 @@ const Contact = () => {
     }
   };
 
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+    }
+  };
+
   return (
-    <section className="contact-section section-block" id="contact">
-      <div className="contact-content section-inner">
-        <ScrollReveal>
-          <header className="section-header">
-            <h2 className="section-title">Get in Touch</h2>
-            <p className="section-subtitle">
-              Have a project in mind or want to collaborate? I'd love to hear from you.
-            </p>
-          </header>
-        </ScrollReveal>
+    <div className="contact section-block">
+      <div className="section-inner">
+        <header className="section-header">
+          <h2 className="section-title">Contact</h2>
+          <p className="section-subtitle">
+            I'm available for full-time roles and freelance work. Write to me about a role, a project
+            or anything you'd like to build.
+          </p>
+        </header>
 
         <div className="contact-grid">
-          <ScrollReveal direction="left" delay={0.1}>
-            <div className="contact-info glass-card">
-              <h3>Let's Connect</h3>
-              <p>
-                I'm currently available for freelance work and full-time positions.
-                If you have a project that needs coding or just want to chat, feel free to contact me.
-              </p>
+          <div className="contact-direct">
+            <a className="contact-email" href={`mailto:${EMAIL}`}>
+              {EMAIL}
+            </a>
+            <button type="button" className="contact-copy" onClick={copyEmail} aria-live="polite">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={copied ? 'done' : 'copy'}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18 }}
+                  className="contact-copy-label"
+                >
+                  {copied ? <FaCheck aria-hidden="true" /> : <FaRegCopy aria-hidden="true" />}
+                  {copied ? 'Email copied' : 'Copy email'}
+                </motion.span>
+              </AnimatePresence>
+            </button>
 
-              <div className="contact-details">
-                <div className="contact-item">
-                  <span className="contact-icon"><FaEnvelope /></span>
-                  <a href="mailto:dhanush.nayak.100@gmail.com">dhanush.nayak.100@gmail.com</a>
-                </div>
-
-                <div className="contact-item">
-                  <span className="contact-icon"><FaPhoneAlt /></span>
-                  <a href="tel:9147755457">+91 9148755457</a>
-                </div>
-
-                <div className="contact-item">
-                  <span className="contact-icon"><FaMapMarkerAlt /></span>
-                  <span>Manipal, India</span>
-                </div>
+            <dl className="contact-details">
+              <div>
+                <dt>Phone</dt>
+                <dd>
+                  <a href="tel:+919148755457">+91 91487 55457</a>
+                </dd>
               </div>
-            </div>
-          </ScrollReveal>
+              <div>
+                <dt>Based in</dt>
+                <dd>Manipal, India</dd>
+              </div>
+            </dl>
+          </div>
 
-          <ScrollReveal direction="right" delay={0.15}>
+          <div>
             <form className="contact-form glass-card" onSubmit={handleSubmit}>
-              <div className="form-group">
-                <label htmlFor="name">Name</label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                  placeholder="Your Name"
-                  disabled={status.submitting}
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="email">Email</label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                  placeholder="Your Email"
-                  disabled={status.submitting}
-                />
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="name">Name</label>
+                  <input type="text" id="name" name="name" value={formData.name} onChange={handleChange}
+                    required autoComplete="name" disabled={status.submitting} />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="email">Email</label>
+                  <input type="email" id="email" name="email" value={formData.email} onChange={handleChange}
+                    required autoComplete="email" disabled={status.submitting} />
+                </div>
               </div>
 
               <div className="form-group">
                 <label htmlFor="subject">Subject</label>
-                <input
-                  type="text"
-                  id="subject"
-                  name="subject"
-                  value={formData.subject}
-                  onChange={handleChange}
-                  required
-                  placeholder="Subject"
-                  disabled={status.submitting}
-                />
+                <input type="text" id="subject" name="subject" value={formData.subject} onChange={handleChange}
+                  required disabled={status.submitting} />
               </div>
 
               <div className="form-group">
                 <label htmlFor="message">Message</label>
-                <textarea
-                  id="message"
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  required
-                  placeholder="Your Message"
-                  rows="5"
-                  disabled={status.submitting}
-                />
+                <textarea id="message" name="message" value={formData.message} onChange={handleChange}
+                  required rows="5" disabled={status.submitting} />
               </div>
 
-              {status.error && <div className="form-message error">{status.error}</div>}
+              <AnimatePresence>
+                {(status.error || status.submitted) && (
+                  <motion.p
+                    role="status"
+                    className={`form-message ${status.error ? 'error' : 'success'}`}
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                  >
+                    {status.error
+                      ? `Message not sent: ${status.error} You can also email me directly.`
+                      : "Message sent. I'll reply to your email soon."}
+                  </motion.p>
+                )}
+              </AnimatePresence>
 
-              {status.submitted && (
-                <div className="form-message success">
-                  Message sent successfully! I'll get back to you soon.
-                </div>
-              )}
-
-              <button
-                type="submit"
-                className={`submit-button ${status.submitting ? 'submitting' : ''}`}
-                disabled={status.submitting}
-              >
-                {status.submitting ? 'Sending...' : 'Send Message'}
+              <button type="submit" className="btn btn--solid contact-submit" disabled={status.submitting}>
+                {status.submitting ? 'Sending message…' : 'Send message'}
               </button>
             </form>
-          </ScrollReveal>
+          </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 };
 

@@ -17,62 +17,6 @@
 }
 
 
-/* ===== Dock ===== */
-.rb-dock {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 0.75rem;
-  height: 78px;
-  padding: 0.5rem 0.9rem;
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  border: 1px solid var(--surface-border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: var(--shadow-md);
-}
-
-.rb-dock-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 14px;
-  color: var(--text-primary);
-  background: var(--background-primary);
-  border: 1px solid var(--surface-border);
-  font-size: 1.25rem;
-}
-
-.rb-dock-item:hover {
-  color: var(--primary-color);
-  border-color: var(--primary-color);
-}
-
-.rb-dock-label {
-  position: absolute;
-  top: -2.1rem;
-  left: 50%;
-  transform: translate(-50%, 4px);
-  padding: 0.2rem 0.55rem;
-  font-size: 0.72rem;
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--text-primary);
-  background: var(--background-secondary);
-  border: 1px solid var(--surface-border);
-  border-radius: 6px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.rb-dock-item:hover .rb-dock-label,
-.rb-dock-item:focus-visible .rb-dock-label {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
 /* ===== Scroll progress ===== */
 .rb-scroll-progress {
   position: fixed;

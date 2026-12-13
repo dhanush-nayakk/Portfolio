@@ -18,8 +18,7 @@ const projects = [
     title: 'Real-time chat application',
     description:
       'A real-time chatting application built using the MERN stack, Socket.io, and Tailwind CSS for seamless messaging and responsive UI.',
-    image:
-      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNCVDMsUPX4T7a5hmEresRsihHAv8JWg24VkeRJJiw-Q&s=10',
+    image: 'projects/chat-app.webp',
     tags: ['React', 'Node.js', 'MongoDB', 'Express.js', 'Socket.io', 'Tailwind CSS'],
     githubLink: 'https://github.com/Dhanush18100/ChatX.git',
     liveLink: 'https://chatx-e7ya.onrender.com',
@@ -28,8 +27,7 @@ const projects = [
     title: 'AI-Interview Mocker',
     description:
       'An AI-based interview system that simulates real-time mock interviews using intelligent question generation, voice/text interaction, and performance feedback to help users prepare effectively for job interviews.',
-    image:
-      'https://thumbs.dreamstime.com/z/ai-stealing-our-jobs-ai-job-interview-generative-ai-ai-getting-interviewed-job-ai-taking-our-jobs-office-robot-machine-274169270.jpg',
+    image: 'projects/ai-interview.webp',
     tags: ['Next.js', 'Drizzle ORM', 'Gemini AI', 'Clerk'],
     githubLink: 'https://github.com/Dhanush18100/AI_Mock_Interview.git',
     liveLink: 'https://ai-mock-interview-zeta-lilac.vercel.app',
@@ -38,7 +36,7 @@ const projects = [
     title: 'Smart Study',
     description:
       'A full-stack MERN application that enables students to share study materials and access learning resources uploaded by other students.',
-    image: 'smartStudy.png',
+    image: 'projects/smart-study.png',
     tags: ['React', 'Node.js', 'MongoDB', 'Express.js', 'Tailwind CSS'],
     githubLink: 'https://github.com/Dhanush18100/SmartStudy.git',
     liveLink: 'https://smartstudy-frontend-xunm.onrender.com/',
@@ -47,20 +45,10 @@ const projects = [
     title: 'Doctor Appointment',
     description:
       'A full-stack MERN application that allows patients to book and manage doctor appointments online, with secure authentication and role-based dashboards for doctors, admins and patients.',
-    image: 'https://mobisoftinfotech.com/resources/wp-content/uploads/2018/07/Banner-1.png',
+    image: 'projects/doctor-appointment.png',
     tags: ['React', 'Node.js', 'MongoDB', 'Express.js', 'Tailwind CSS'],
     githubLink: 'https://github.com/Dhanush18100/CareConnect.git',
     liveLink: 'https://careconnect-frontend-o78v.onrender.com',
-  },
-  {
-    title: 'Food-View',
-    description:
-      'A platform where users can explore food reels while food partners upload and showcase their dishes through short videos.',
-    image:
-      'https://s3-figma-hubfile-images-production.figma.com/hub/file/carousel/img/5c2dd049775555d2d4093e0c2dfeae5dce619d8d',
-    tags: ['React', 'Node.js', 'MongoDB', 'Express.js', 'Tailwind CSS'],
-    githubLink: 'https://github.com/Dhanush18100/food_view.git',
-    liveLink: 'https://food-view-frontend.onrender.com/register',
   },
 ];
 

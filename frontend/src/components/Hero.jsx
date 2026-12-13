@@ -1,18 +1,89 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { FaEnvelope, FaFileDownload, FaGithub, FaLinkedinIn } from 'react-icons/fa';
-import { Dock } from './reactbits/Interactive';
+import { FaEnvelope, FaGithub, FaLinkedinIn } from 'react-icons/fa';
+import { FiArrowUpRight, FiCheck, FiCopy } from 'react-icons/fi';
 import './Hero.css';
 
 const HEADLINE = 'Turning ideas into apps that work everywhere.';
 const WORDS = HEADLINE.split(' ');
 
-const DOCK_ITEMS = [
-  { label: 'GitHub', href: 'https://github.com/dhanush-devv', icon: <FaGithub />, external: true },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/dhanush-a29b38284/', icon: <FaLinkedinIn />, external: true },
-  { label: 'Email', href: 'mailto:dhanush.nayak.100@gmail.com', icon: <FaEnvelope /> },
-  { label: 'Resume', href: '/Dhanush_Resume_updated.pdf', icon: <FaFileDownload />, download: true },
+const EMAIL = 'dhanush.nayak.100@gmail.com';
+
+const LINKS = [
+  {
+    label: 'GitHub',
+    handle: '@dhanush-devv',
+    href: 'https://github.com/dhanush-devv',
+    icon: <FaGithub />,
+    external: true,
+  },
+  {
+    label: 'LinkedIn',
+    handle: 'in/dhanush',
+    href: 'https://www.linkedin.com/in/dhanush-a29b38284/',
+    icon: <FaLinkedinIn />,
+    external: true,
+  },
+  { label: 'Email', handle: EMAIL, href: `mailto:${EMAIL}`, icon: <FaEnvelope />, copy: EMAIL },
 ];
+
+// "Find me" panel: labelled links on hairline rows; the email row can also be copied.
+const HeroLinks = () => {
+  const [copied, setCopied] = useState(false);
+
+  const copy = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${text}`;
+    }
+  };
+
+  return (
+    <nav className="hero-links" aria-label="Find me elsewhere">
+      <p className="hero-links-title">
+        <span className="hero-links-dot" aria-hidden="true" />
+        Find me
+      </p>
+      <ul>
+        {LINKS.map((l) => (
+          <li key={l.label} className="hero-link-row">
+            <a
+              href={l.href}
+              className="hero-link"
+              target={l.external ? '_blank' : undefined}
+              rel={l.external ? 'noopener noreferrer' : undefined}
+            >
+              <span className="hero-link-icon" aria-hidden="true">
+                {l.icon}
+              </span>
+              <span className="hero-link-text">
+                <span className="hero-link-label">{l.label}</span>
+                <span className="hero-link-handle">{l.handle}</span>
+              </span>
+              {!l.copy && <FiArrowUpRight className="hero-link-arrow" aria-hidden="true" />}
+            </a>
+            {l.copy && (
+              <button
+                type="button"
+                className={`hero-link-copy ${copied ? 'is-copied' : ''}`}
+                onClick={() => copy(l.copy)}
+                aria-label={copied ? 'Email copied' : 'Copy email address'}
+              >
+                {copied ? <FiCheck /> : <FiCopy />}
+                <span className="hero-link-copy-tip" aria-live="polite">
+                  {copied ? 'Copied' : 'Copy'}
+                </span>
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+};
 
 const ease = [0.22, 1, 0.36, 1];
 const THIN = "'wght' 200, 'wdth' 75, 'opsz' 96";
@@ -174,7 +245,7 @@ const Hero = () => {
         </div>
 
         <motion.div className="hero-dock" {...fadeUp(INTRO_DONE + 0.2)}>
-          <Dock items={DOCK_ITEMS} />
+          <HeroLinks />
         </motion.div>
       </div>
     </div>

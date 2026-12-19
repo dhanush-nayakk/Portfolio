@@ -17,7 +17,7 @@
 }
 
 .nav-content {
-  max-width: 1180px;
+  max-width: calc(1180px + 3rem); /* content width plus this bar's own padding */
   height: 100%;
   margin: 0 auto;
   padding: 0 1.5rem;

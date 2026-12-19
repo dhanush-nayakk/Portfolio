@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { flushSync } from 'react-dom';
+import { scrollToSection, startSmoothScroll } from './smoothScroll';
 import Navbar from './components/Navbar';
 import AnimatedBackground from './components/AnimatedBackground';
 import Hero from './components/Hero';
@@ -26,6 +27,8 @@ function App() {
     localStorage.setItem('darkMode', darkMode);
     document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
   }, [darkMode]);
+
+  useEffect(() => startSmoothScroll(), []);
 
   // Theme switch: the new theme grows out of the toggle button as a circle
   // (View Transitions API). Falls back to an instant switch where unsupported.
@@ -56,22 +59,6 @@ function App() {
     });
   };
 
-  // Smooth scroll to section
-  const scrollToSection = (sectionId) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      const navbar = document.querySelector('.navbar');
-      const navbarHeight = navbar ? navbar.offsetHeight : 72;
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.scrollY - navbarHeight;
-      
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
-    }
-  };
-
   return (
     <div className={`app ${darkMode ? 'dark' : ''}`}>
       <a href="#main" className="skip-link">Skip to content</a>
@@ -80,7 +67,7 @@ function App() {
       <Navbar toggleDarkMode={toggleDarkMode} darkMode={darkMode} onNavClick={scrollToSection} />
       <main className="main-content" id="main" tabIndex={-1}>
         <section id="home">
-          <Hero />
+          <Hero darkMode={darkMode} />
         </section>
         <section id="about">
           <About />
@@ -98,7 +85,7 @@ function App() {
           <Contact />
         </section>
       </main>
-      <Footer />
+      <Footer darkMode={darkMode} />
       <BackToTop />
     </div>
   );

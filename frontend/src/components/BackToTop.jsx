@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { scrollToTop } from '../smoothScroll';
 import './BackToTop.css';
 
 const BackToTop = () => {
@@ -10,10 +11,6 @@ const BackToTop = () => {
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
 
   if (!visible) return null;
 

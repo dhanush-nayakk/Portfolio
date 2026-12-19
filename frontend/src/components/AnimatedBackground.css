@@ -6,7 +6,8 @@
   pointer-events: none;
 }
 
-.animated-bg__aurora {
+.animated-bg__aurora,
+.animated-bg .animated-bg__glow {
   position: absolute;
   inset: 0;
 }

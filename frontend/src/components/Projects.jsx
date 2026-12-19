@@ -11,43 +11,47 @@ const projects = [
     image:
       'https://static.vecteezy.com/system/resources/previews/000/270/486/non_2x/vector-online-shopping-web-banner.jpg',
     tags: ['React', 'Node.js', 'MongoDB', 'Express.js', 'Tailwind CSS'],
-    githubLink: 'https://github.com/Dhanush18100/rabbit.git',
+    githubLink: 'https://github.com/dhanush-nayakk/rabbit.git',
     liveLink: 'https://rabbit-frontend-0und.onrender.com',
   },
   {
+    id: 'chat-app', // the hero demo links here
     title: 'Real-time chat application',
     description:
       'A real-time chatting application built using the MERN stack, Socket.io, and Tailwind CSS for seamless messaging and responsive UI.',
     image: 'projects/chat-app.webp',
     tags: ['React', 'Node.js', 'MongoDB', 'Express.js', 'Socket.io', 'Tailwind CSS'],
-    githubLink: 'https://github.com/Dhanush18100/ChatX.git',
+    githubLink: 'https://github.com/dhanush-nayakk/ChatX.git',
     liveLink: 'https://chatx-e7ya.onrender.com',
   },
   {
+    id: 'ai-interview', // the hero demo links here
     title: 'AI-Interview Mocker',
     description:
       'An AI-based interview system that simulates real-time mock interviews using intelligent question generation, voice/text interaction, and performance feedback to help users prepare effectively for job interviews.',
     image: 'projects/ai-interview.webp',
     tags: ['Next.js', 'Drizzle ORM', 'Gemini AI', 'Clerk'],
-    githubLink: 'https://github.com/Dhanush18100/AI_Mock_Interview.git',
+    githubLink: 'https://github.com/dhanush-nayakk/AI_Mock_Interview.git',
     liveLink: 'https://ai-mock-interview-zeta-lilac.vercel.app',
   },
   {
+    id: 'smart-study', // the hero demo links here
     title: 'Smart Study',
     description:
       'A full-stack MERN application that enables students to share study materials and access learning resources uploaded by other students.',
     image: 'projects/smart-study.png',
     tags: ['React', 'Node.js', 'MongoDB', 'Express.js', 'Tailwind CSS'],
-    githubLink: 'https://github.com/Dhanush18100/SmartStudy.git',
+    githubLink: 'https://github.com/dhanush-nayakk/SmartStudy.git',
     liveLink: 'https://smartstudy-frontend-xunm.onrender.com/',
   },
   {
+    id: 'doctor-appointment', // the hero demo links here
     title: 'Doctor Appointment',
     description:
       'A full-stack MERN application that allows patients to book and manage doctor appointments online, with secure authentication and role-based dashboards for doctors, admins and patients.',
-    image: 'projects/doctor-appointment.png',
+    image: 'projects/doctor-appointment.webp',
     tags: ['React', 'Node.js', 'MongoDB', 'Express.js', 'Tailwind CSS'],
-    githubLink: 'https://github.com/Dhanush18100/CareConnect.git',
+    githubLink: 'https://github.com/dhanush-nayakk/CareConnect.git',
     liveLink: 'https://careconnect-frontend-o78v.onrender.com',
   },
 ];
@@ -91,7 +95,7 @@ const Projects = () => (
 
       <ul className="work-list">
         {projects.map((project) => (
-          <li key={project.title}>
+          <li key={project.title} id={project.id}>
             <div className="work-row">
               <div className="work-media">
                 <ProjectImage project={project} />
@@ -122,7 +126,7 @@ const Projects = () => (
       </ul>
 
       <a
-        href="https://github.com/dhanush-devv"
+        href="https://github.com/dhanush-nayakk"
         target="_blank"
         rel="noopener noreferrer"
         className="work-more"

@@ -1,0 +1,520 @@
+/* Fixed height, so resizing the device never moves the page. */
+.resize {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 23.25rem;
+}
+
+.resize-area {
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+
+/* ===== Hardware: metal rim, black bezel, screen ===== */
+.resize-device {
+  --bezel: 5px;
+  position: relative;
+  padding: 3px;
+  border-radius: var(--r) var(--r) var(--rb) var(--rb);
+  background: linear-gradient(105deg, #f3f5f7 0%, #a4abb5 12%, #d9dde2 30%, #8d949f 52%, #cfd4da 74%, #7f8691 90%, #e6e9ec 100%);
+  box-shadow: inset 0 0 1px 0.5px rgba(20, 25, 34, 0.55), 0 2px 4px rgba(4, 8, 18, 0.35),
+    0 26px 44px -14px rgba(4, 8, 18, 0.6);
+}
+
+.resize-device.is-tablet {
+  --bezel: 10px;
+}
+
+.resize-device.is-laptop {
+  --bezel: 7px;
+}
+
+.resize-bezel {
+  position: relative;
+  height: 100%;
+  padding: var(--bezel);
+  border-radius: calc(var(--r) - 3px) calc(var(--r) - 3px) max(0px, var(--rb) - 3px) max(0px, var(--rb) - 3px);
+  background: #06080c;
+  box-shadow: inset 0 0 0 1px #23272f;
+  transition: padding 0.35s ease;
+}
+
+.resize-screen {
+  --corner: max(3px, calc(var(--r) - 3px - var(--bezel)));
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--corner) var(--corner) max(2px, calc(var(--rb) - 3px - var(--bezel))) max(2px, calc(var(--rb) - 3px - var(--bezel)));
+  background: var(--paper);
+}
+
+/* Light falling across the glass */
+.resize-glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.07) 26%, transparent 26.5%);
+}
+
+/* Phone: island in the screen. Tablet: lens in the bezel. Laptop: notch. */
+.resize-camera {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 40px;
+  height: 12px;
+  border-radius: 6px;
+  background: radial-gradient(circle at 31px 50%, #2c3c5c 0 1.5px, #10151f 2px 3px, transparent 3.5px), #000;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: top 0.35s ease, width 0.35s ease, height 0.35s ease, border-radius 0.35s ease;
+}
+
+.is-tablet .resize-camera {
+  top: 3px;
+  width: 5px;
+  height: 5px;
+  background: radial-gradient(circle, #35486d 0 1px, #151b27 1.5px);
+}
+
+.is-laptop .resize-camera {
+  top: 1px;
+  width: 36px;
+  height: 11px;
+  border-radius: 0 0 5px 5px;
+  background: radial-gradient(circle at 50% 45%, #35486d 0 1px, #151b27 1.5px 2px, transparent 2.5px), #06080c;
+}
+
+/* Side buttons */
+.resize-buttons::before,
+.resize-buttons::after {
+  content: '';
+  position: absolute;
+  width: 2.5px;
+  transition: opacity 0.25s ease;
+}
+
+.resize-buttons::before {
+  left: -2px;
+  top: 62px;
+  height: 78px;
+  border-radius: 2px 0 0 2px;
+  /* action button, volume up, volume down */
+  background: linear-gradient(#8d949f 0 14px, transparent 14px 24px, #8d949f 24px 48px, transparent 48px 54px, #8d949f 54px 78px);
+}
+
+.resize-buttons::after {
+  right: -2px;
+  top: 92px;
+  height: 38px;
+  border-radius: 0 2px 2px 0;
+  background: #7f8691;
+}
+
+.is-tablet .resize-buttons::before,
+.is-laptop .resize-buttons::before,
+.is-laptop .resize-buttons::after {
+  opacity: 0;
+}
+
+/* Laptop base: dark hinge line, machined aluminium front edge, finger groove, contact shadow */
+.resize-base {
+  position: absolute;
+  top: 100%;
+  left: -18px;
+  right: -18px;
+  height: 12px;
+  border-radius: 2px 2px 14px 14px / 2px 2px 9px 9px;
+  background:
+    linear-gradient(90deg, rgba(30, 36, 46, 0.45), transparent 5% 95%, rgba(30, 36, 46, 0.45)),
+    linear-gradient(#1d222b 0 1px, #f4f6f8 1.5px, #d3d8dd 4px, #aab1ba 8px, #6c737e 12px);
+  opacity: 0;
+  transform: scaleX(0.9);
+  transition: opacity 0.25s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.is-laptop .resize-base {
+  opacity: 1;
+  transform: none;
+}
+
+.resize-base::before {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  width: 58px;
+  height: 5px;
+  margin-left: -29px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(90deg, #7d848f, #b9bfc7 18% 82%, #7d848f);
+}
+
+.resize-base::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 4%;
+  right: 4%;
+  height: 12px;
+  background: radial-gradient(50% 100% at 50% 0, rgba(4, 8, 18, 0.6), transparent);
+}
+
+.resize-menu,
+.resize-page,
+.resize-card,
+.resize-tile {
+  position: absolute;
+  transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), top 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.4s ease;
+}
+
+.resize-menu {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  background: var(--surface);
+}
+
+.is-phone .resize-menu {
+  align-items: flex-start;
+  padding-top: 8px;
+}
+
+/* Home bar */
+.is-phone .resize-menu::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 38%;
+  height: 3px;
+  margin-left: -19%;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.is-laptop .resize-menu {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 14px;
+  padding-top: 18px;
+}
+
+.resize-menu svg {
+  width: 12px;
+  height: 12px;
+  color: var(--muted);
+  transition: color 0.4s ease;
+}
+
+.is-built .resize-menu svg:first-child {
+  color: var(--mint);
+}
+
+/* The app scrolls inside the screen; at either end the wheel moves on to the page. */
+.resize-page {
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 55%, transparent) transparent;
+}
+
+.resize-page:focus-visible {
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+
+.resize-content {
+  position: relative;
+}
+
+.resize-card {
+  container-type: size;
+  border: 1px dashed var(--muted);
+  border-radius: 14px;
+}
+
+.is-built .resize-card {
+  border-color: transparent;
+}
+
+/* ProfileCard is made for 340px; the sizes below fit it to the small screens. */
+.resize-content .profile-card,
+.resize-content .profile-card__body {
+  width: 100%;
+  height: 100%;
+}
+
+/* The component's own greys lean purple; these are the site's colours. */
+.resize-content .profile-card {
+  --pc-frame: var(--surface) !important;
+  --pc-tile: color-mix(in srgb, var(--ink) 9%, var(--surface)) !important;
+}
+
+.resize-content .profile-card__body {
+  gap: 4px;
+  padding: 4px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.resize-content .profile-card__tile {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.resize-content .profile-card__contact:focus-visible {
+  outline-color: var(--mint);
+  outline-offset: -2px;
+}
+
+/* Me */
+.resize-card .profile-card__info {
+  inset: auto 12px 10px;
+}
+
+.resize-card .profile-card__name {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.resize-card .profile-card__title {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.resize-card .profile-card__footer {
+  gap: 8px;
+  padding: 2px 2px 2px 8px;
+}
+
+.resize-card .profile-card__meta {
+  gap: 1px;
+}
+
+.resize-card .profile-card__handle {
+  font-size: 12px;
+}
+
+.resize-card .profile-card__status {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.resize-card .profile-card__contact {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+@container (max-width: 230px) {
+  .resize-card .profile-card__handle {
+    font-size: 11.5px;
+  }
+
+  .resize-card .profile-card__contact svg {
+    display: none;
+  }
+}
+
+@container (max-width: 160px) {
+  .resize-card .profile-card__info {
+    inset: auto 8px 8px;
+  }
+
+  .resize-card .profile-card__name {
+    font-size: 19px;
+  }
+
+  .resize-card .profile-card__title {
+    font-size: 10.5px;
+  }
+
+  .resize-card .profile-card__footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    padding: 2px 0 0;
+  }
+
+  .resize-card .profile-card__meta {
+    flex: none;
+    padding: 0 3px;
+  }
+
+  .resize-card .profile-card__handle {
+    font-size: 10.5px;
+    letter-spacing: -0.015em;
+  }
+
+  .resize-card .profile-card__status {
+    font-size: 10px;
+  }
+
+  .resize-card .profile-card__contact {
+    justify-content: center;
+    height: 24px;
+    font-size: 11px;
+  }
+}
+
+/* Tiles are dashed outlines until the app is built. */
+.resize-tile {
+  border: 1px dashed var(--muted);
+  border-radius: 12px;
+}
+
+.is-built .resize-tile {
+  border-color: transparent;
+  cursor: pointer;
+}
+
+/* Projects */
+.resize-tile .profile-card {
+  animation: tile-in 0.5s calc(var(--i) * 0.14s) ease backwards;
+}
+
+.resize-tile .profile-card__body {
+  border-radius: 12px;
+}
+
+.resize-tile .profile-card__info {
+  inset: auto 6px 7px 7px;
+}
+
+.resize-tile .profile-card__name {
+  font-size: 11.5px;
+  line-height: 1.2;
+}
+
+.resize-tile .profile-card__title {
+  margin-top: 2px;
+  font-size: 9.5px;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* The covers are bright, so the text needs a deeper fade than a portrait does. */
+.resize-tile .profile-card__scrim {
+  background: linear-gradient(to top, rgba(5, 10, 22, 0.92) 16%, rgba(5, 10, 22, 0.68) 38%, transparent 64%);
+}
+
+.resize-tile .profile-card__footer {
+  padding: 0;
+}
+
+.resize-tile .profile-card__meta,
+.resize-tile .profile-card__contact svg {
+  display: none;
+}
+
+.resize-tile .profile-card__contact {
+  flex: 1;
+  justify-content: center;
+  height: 24px;
+  padding: 0;
+  font-size: 11px;
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Wide hit area around a small visible grip */
+.resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -22px;
+  width: 28px;
+  display: grid;
+  place-items: center;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+/* The grip shows focus instead */
+.resize-handle:focus-visible {
+  outline: none;
+}
+
+.resize-grip {
+  width: 6px;
+  height: 46px;
+  border-radius: 3px;
+  background: var(--mint);
+  transition: height 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.resize-handle:hover .resize-grip,
+.resize-handle:active .resize-grip {
+  height: 68px;
+}
+
+.resize-handle:focus-visible .resize-grip {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+
+.resize-caption {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 1.5rem;
+  margin-top: 1rem;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.resize-caption p {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.resize-toggle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--muted);
+}
+
+.resize-toggle:hover {
+  color: var(--ink);
+}
+
+.resize-caption span:first-child {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resize-menu,
+  .resize-page,
+  .resize-card,
+  .resize-bezel,
+  .resize-camera,
+  .resize-base,
+  .resize-tile {
+    transition: none;
+  }
+
+  .resize-tile .profile-card {
+    animation: none;
+  }
+}

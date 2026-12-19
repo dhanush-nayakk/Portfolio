@@ -1,6 +1,7 @@
 .footer {
   position: relative;
   z-index: 1;
+  overflow-x: clip;
   padding: 0 1.5rem 2.5rem;
 }
 
@@ -10,17 +11,22 @@
   padding-top: 2.5rem;
   border-top: 1px solid var(--line);
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 1rem 2.5rem;
 }
 
-.footer-name {
-  font-family: var(--font-display);
-  font-size: var(--step-1);
-  font-weight: 700;
-  font-variation-settings: 'wdth' 96;
-  letter-spacing: -0.02em;
+/* Fixed height: the canvas loads lazily and must not shift the page. */
+.footer-wordmark {
+  max-width: 1180px;
+  height: clamp(7rem, 30vw, 22rem);
+  margin: 0 auto;
+}
+
+/* TechText keeps 5% clear on each side; widen it so the letters meet the content edges. */
+.footer-wordmark .tech-text {
+  width: 111.12%;
+  margin-left: -5.56%;
 }
 
 .footer-links {
